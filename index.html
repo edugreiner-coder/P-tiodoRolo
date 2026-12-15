@@ -358,18 +358,18 @@ function generateMarketCar(source,forcedGood=false){
  c.marketTier=tier;c.expires=tier===4?rnd(1,2):tier===3?rnd(2,3):rnd(3,8);
  return marketMeta(c,src.id)
 }
-function marketInit(){
+function marketInit(force=false){
  if(!s.market||!Array.isArray(s.market))s.market=[];
- if(!s.marketVersion){s.market.forEach((c,i)=>marketMeta(c,marketSources[i%4].id));s.marketVersion=1;}
+ let first=!s.marketVersion;if(first){s.market.forEach((c,i)=>marketMeta(c,marketSources[i%4].id));s.marketVersion=1;}
  for(let c of s.market)if(!sourceById(c.marketSource))marketMeta(c,'olx');
- for(let src of marketSources){let count=s.market.filter(c=>c.marketSource===src.id).length;while(count++<src.count)s.market.push(generateMarketCar(src.id))}
+ if(!first&&!force)return;for(let src of marketSources){let count=s.market.filter(c=>c.marketSource===src.id).length;while(count++<src.count)s.market.push(generateMarketCar(src.id))}
  // Keep at least one plausible popular-car opportunity in the entire market, not marked in the UI.
  if(!s.market.some(c=>c.marketTier>=3&&c.condition>=83&&c.ask<=c.fipe*.79&&((s.prestige||0)>=2||c.ask<=18000))){
  let src=pick(marketSources.slice(0,2)),c=generateMarketCar(src.id,true);let i=s.market.findIndex(x=>x.marketSource===src.id&&!x.chat&&!x.checked&&!plateGet(x.id)&&!x.marketTier);
  if(i>=0)s.market.splice(i,1,c);else s.market.push(c);
  }
 }
-function marketAdvance(){s.market=s.market.filter(c=>--c.expires>0);marketInit()}
+function marketAdvance(){s.market=s.market.filter(c=>--c.expires>0);marketInit(true)}
 function marketOpen(source){marketSource=source;marketSelected=null;marketQuery='';marketMax='';marketYear='';marketSort='recent';marketScroll=0;go('market')}
 function marketBack(){if(marketSelected){marketSelected=null;render();let e=document.querySelector('.market-content');if(e)e.scrollTop=marketScroll}else if(marketSource){marketSource='';marketQuery='';marketMax='';marketYear='';render()}else goBack()}
 function marketDetail(id){if(!find(id))return;let e=document.querySelector('.market-content');marketScroll=e?.scrollTop||0;marketSelected=id;render()}
