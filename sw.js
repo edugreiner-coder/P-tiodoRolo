@@ -1,1 +1,10 @@
-const C='patio-v241';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon.svg'])).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('patio-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){let copy=r.clone();caches.open(C).then(c=>c.put(e.request,copy))}return r}).catch(()=>caches.match(e.request).then(r=>r||(e.request.mode==='navigate'?caches.match('./index.html'):Response.error()))))});
+const C='patio-v242';
+self.addEventListener('install',e=>e.waitUntil((async()=>{let cache=await caches.open(C);await cache.addAll(['./index.html','./manifest.json','./icon.svg'].map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));await self.skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{await Promise.all((await caches.keys()).filter(k=>k.startsWith('patio-')&&k!==C).map(k=>caches.delete(k)));await self.clients.claim()})()));
+self.addEventListener('fetch',e=>{
+ const req=e.request,url=new URL(req.url);
+ if(req.method!=='GET'||url.origin!==self.location.origin)return;
+ if(url.searchParams.has('update-check')){e.respondWith(fetch(req,{cache:'no-store'}));return}
+ if(req.mode==='navigate'){e.respondWith((async()=>{const cache=await caches.open(C),key=new URL('./index.html',self.registration.scope).href;try{let res=await fetch(req,{cache:'no-store'});if(res.ok&&(res.headers.get('content-type')||'').includes('text/html'))await cache.put(key,res.clone());return res}catch{return await cache.match(key)||Response.error()}})());return}
+ e.respondWith((async()=>{let cache=await caches.open(C);try{let res=await fetch(req);if(res.ok)await cache.put(req,res.clone());return res}catch{return await cache.match(req)||Response.error()}})());
+});
