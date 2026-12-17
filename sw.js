@@ -1,5 +1,5 @@
-const C='patio-v2562';
-self.addEventListener('install',e=>e.waitUntil((async()=>{let cache=await caches.open(C);await cache.addAll(['./index.html','./manifest.json','./icon.svg','./car-photos.js','./car-colors.js','./patio_fotos_31_a_35.json','./patio_fotos_36_a_40.json','./patio_fotos_41_a_45.json','./patio_fotos_46_a_50.json','./patio_fotos_51_a_55.json','./patio_fotos_56_a_60.json'].map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));await self.skipWaiting()})()));
+const C='patio-v2563';
+self.addEventListener('install',e=>e.waitUntil((async()=>{let cache=await caches.open(C);await cache.addAll(['./index.html','./manifest.json','./icon.svg','./car-photos.js','./car-colors.js','./patio_fotos_31_a_35.json','./patio_fotos_36_a_40.json','./patio_fotos_41_a_45.json','./patio_fotos_46_a_50.json','./patio_fotos_51_a_55.json','./patio_fotos_56_a_60.json','./patio_fotos_61_a_65.json'].map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{await Promise.all((await caches.keys()).filter(k=>k.startsWith('patio-')&&k!==C).map(k=>caches.delete(k)));await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{
  const req=e.request,url=new URL(req.url);
