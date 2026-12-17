@@ -1,5 +1,5 @@
-const C='patio-v2557';
-self.addEventListener('install',e=>e.waitUntil((async()=>{let cache=await caches.open(C);await cache.addAll(['./index.html','./manifest.json','./icon.svg','./car-photos.js','./car-colors.js','./patio_fotos_31_a_35.json'].map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));await self.skipWaiting()})()));
+const C='patio-v2558';
+self.addEventListener('install',e=>e.waitUntil((async()=>{let cache=await caches.open(C);await cache.addAll(['./index.html','./manifest.json','./icon.svg','./car-photos.js','./car-colors.js','./patio_fotos_31_a_35.json','./patio_fotos_36_a_40.json'].map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{await Promise.all((await caches.keys()).filter(k=>k.startsWith('patio-')&&k!==C).map(k=>caches.delete(k)));await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{
  const req=e.request,url=new URL(req.url);
